@@ -27,6 +27,7 @@ if not hasattr(builtins, "_"):
 
 
 bug_url = info.bug_url
+discussion_url = info.discussion_url
 commandline_help = info.get_commandline_parser().format_help()
 
 tags = _("Tags")
@@ -129,7 +130,14 @@ example_content = [welcome_day, multiple_entries_day]
 
 help_text = """
 == Layout ==
-{preview1}
+On the left, you find the calendar, the search box and the word clouds.
+The main text field on the right shows the entry of the selected day.
+
+{preview1} Press <Ctrl> + P to switch between the two modes. In the
+preferences, you can let RedNotebook switch automatically: days with text
+are then shown in preview mode and empty days in edit mode. If RedNotebook
+cannot show the preview inside its window, the button is called "Preview in
+Browser" and opens the preview in your web browser.
 
 
 == Text ==
@@ -140,15 +148,16 @@ The main text field is the container for your normal diary entries like this one
 
 == Format ==
 
-As you see, the text can be formatted **bold**, //italic//, --struck
-through-- and __underlined__. As a convenience there is also the
-"Format" button.
+As you see, the text can be formatted **bold**, //italic//, --struck through--
+and __underlined__. The editor highlights this markup while you type. As a
+convenience, you can also select some text and use the "Format" button or
+its keyboard shortcuts (see below).
 
-A blank line starts a new **paragraph**, two backslashes \\\\ result in
-a **newline**.
+A blank line starts a new **paragraph**. Two backslashes (``\\\\``) at the
+end of a line or <Ctrl> + Return result in a **newline**.
 
-To see the result, click on the "Preview" button. You can also see how
-this text was formatted by looking at its [source source.txt].
+To see the result, switch to preview mode. You can also see how this text
+was formatted by looking at its [source source.txt].
 
 **Lists** can be created by using the following syntax, if you use "+"
 instead of "-" you can create a **numbered list**:
@@ -165,18 +174,28 @@ instead of "-" you can create a **numbered list**:
 == Hashtags ==
 {tags_par}
 
+Hashtags are highlighted in the text and listed in the tag cloud on the
+left. Click on a hashtag in the cloud to see all days that use it.
+
 
 == Images, Files and Links ==
 
 RedNotebook lets you insert images, files and links into your entries.
-To do so, select the appropriate option in the "Insert" pull-down menu
-above the main text field. The text will be inserted at the current
-cursor position. Note that currently, the things you insert are only
-linked to, but not copied into your journal directory.
+To do so, select the appropriate option in the "Insert" menu above the
+main text field. The text will be inserted at the current cursor
+position. You can insert several pictures at once and optionally set
+their width in pixels. To change the width later, edit the number after
+the question mark in the picture markup.
 
-With the insert button you cannot insert **links to directories** on
-your computer. Those can be inserted manually however (``[Home
-""file:///home/""]`` becomes [Home ""file:///home/""]).
+Note that the things you insert are only linked to, but not copied into
+your journal directory. If you move files into your journal directory,
+you can link to them with paths relative to that directory (e.g.,
+``[""pictures/holiday"".jpg]``). This way, they are also included in
+your backups.
+
+With the "Insert" menu you cannot insert **links to directories** on
+your computer. Those can be inserted manually however
+(``[Home ""file:///home/""]`` becomes [Home ""file:///home/""]).
 
 
 == Entry references ==
@@ -198,46 +217,63 @@ will be shown as
 
 {temp_par}
 The files 1.txt to 7.txt in the template directory correspond to the
-templates for each day of the week. The current weekday's template will
-be filled into the text area when you click on "Template". You can open
-the template files from inside RedNotebook by opening the menu next to
-the "Template" button.
+templates for each day of the week, from Monday (1.txt) to Sunday
+(7.txt). The current weekday's template will be filled into the text
+area when you click on "Template". In the menu next to the "Template"
+button, you can insert your named templates, edit them, edit this
+weekday's template and create new templates.
+
+When a template is inserted, every occurrence of ``$date$`` is replaced
+by the current date. You can set the date format in the preferences.
 
 
 == Search ==
 
-On the left you find the search box. Double-clicking on a day in the
-search results lets you jump to it.
+On the left you find the search box (<Ctrl> + F). By default,
+RedNotebook searches while you type. Click on a day in the search
+results to jump to it. The newest results are shown first. Click on the
+"Date" column header to change the order.
 
-You can search for text or dates (e.g. 2014, 2014-01, 2014-01-19).
+The search ignores case. You can search for text, dates (e.g., 2014,
+2014-01, 2014-01-19) and hashtags. If you combine hashtags and text, the
+text is only searched in the days that have all these hashtags. For
+example, "#work meeting" finds all days tagged with #work that contain
+the word "meeting".
+
+**Replace:** When a search has results, a "Replace" field appears below
+the search box. Type the new text there and press Enter to replace the
+search text in all entries of your journal.
 
 
 == Clouds ==[clouds]
 
-The most frequently used words will appear in the word cloud on the
-left. Its contents are only refreshed when RedNotebook starts and when
-the journal is saved.
+The clouds on the left show the hashtags and words that you use most
+often. Click on a word or hashtag to search for it. The clouds are
+refreshed whenever the journal is saved. Links and file names are not
+included.
 
 If a word appears in the cloud that you don't want to see there,
-right-click and select to hide it. Alternatively, you can open the
-Preferences dialog and add the word to the cloud blacklist. Short words
-with less than five letters can be white-listed there as well. [Regular
-expressions http://docs.python.org/library/re.html] are allowed in the
-lists. If you want to hide words with special characters, you can
-escape them with a backslash: 3\\.50\\?
+right-click on it and select to hide it. Alternatively, you can open the
+preferences and add the word to the "Exclude from cloud" list. Words with
+four letters or less are not shown, unless you add them to the "Include
+small words in cloud" list. [Regular expressions
+https://docs.python.org/3/library/re.html] are allowed in both lists.
+If you want to hide words with special characters, you can escape them
+with a backslash: 3\\.50\\?
 
-You can limit the number of displayed words by tweaking the 'Tags in cloud'
-configuration option. If this option is set to 0, no tags are displayed.
+You can limit the number of hashtags in the cloud with the "Tags in
+cloud" option. If this option is set to 0, no hashtags are displayed.
 
 You can **hide the word cloud** by adding the regular expression .* to
-the blacklist. This will filter out all words.
+the "Exclude from cloud" list. This will filter out all words.
 
 
 == Spellcheck ==
 
 RedNotebook supports spellchecking your entries. This feature needs the
-pyenchant library (``python-enchant`` on Ubuntu). Spellchecking can be
-turned on and off by toggling the menu item in the "Edit" menu.
+pyenchant library (``python3-enchant`` on Debian and Ubuntu).
+Spellchecking can be turned on and off with "Spell Check" in the "Edit"
+menu (F7).
 
 You can select the spellchecking language by right-clicking on the main
 text area (in edit mode) and choosing it from the submenu "Languages".
@@ -260,8 +296,10 @@ Notes:
 == Options ==
 
 Make sure you check out the customizable options in the preferences
-dialog. You can open this dialog by clicking on the entry in the "Edit"
-menu.
+dialog ("Edit" -> "Preferences" or <Ctrl> + <Alt> + P). There you can,
+for example, change the fonts and the date format, turn off searching
+while you type and automatic indentation, configure the clouds and let
+RedNotebook switch between edit and preview mode automatically.
 
 
 == Save ==
@@ -269,6 +307,10 @@ menu.
 {save1}
 {save2}
 {save3}
+
+Automatic saving happens every 10 minutes, and you can save manually
+with <Ctrl> + S. If your last backup is more than a week old,
+RedNotebook reminds you to make a new one when it starts.
 
 The backup only contains your journal directory. As explained in
 "Images, Files and Links" above, images and files that you insert are
@@ -280,6 +322,10 @@ stored somewhere else, you need to back them up separately.
 
 {save4}
 {save5}
+
+The export assistant lets you export all days, the visible day, a range
+of days or the selected text. You can include the text, the tags or both,
+and only export the days that have certain tags.
 
 For compiling the Latex export with ``pdflatex``, see "Convert Latex
 output to PDF" below.
@@ -310,25 +356,23 @@ your where your data is stored, include
 
 With Linux you can have your journal directory on a remote server. To
 use the feature you have to connect your computer to the remote server.
-This is most easily done in Nautilus by clicking on "File" -> "Connect
-to Server". Be sure to add a bookmark for the server. This way you can
-see your server in Nautilus at all times on the left side. The next
-time you open RedNotebook you will find your server in the "New",
-"Open" and "Save As" dialogs. There you can select a new folder on the
-server for your journal.
+In the GNOME file manager, click on "Other Locations" and enter the
+server address under "Connect to Server". Be sure to add a bookmark for
+the server. The next time you open RedNotebook you will find your
+server in the "New", "Open" and "Save As" dialogs. There you can select
+a new folder on the server for your journal.
 
 === External sync with remote server ===
 
 If you have your own server, you might want to try
-[Conduit http://www.conduit-project.org] or
-[Unison http://www.cis.upenn.edu/~bcpierce/unison]. To sync or backup
-your journal you have to sync your journal folder (default is
+[Unison https://github.com/bcpierce00/unison] or ``rsync``. To sync or
+backup your journal you have to sync your journal folder (default is
 "$HOME/.rednotebook/data/") with a folder on your server.
 
-Obviously you have to be connected to the internet to use that feature.
-Be sure to backup your data regularly if you plan to save your content
-remotely. There are always more pitfalls when an internet connection is
-involved.
+Whichever method you use, close RedNotebook on one computer before you
+open the journal on another one. RedNotebook cannot merge changes that
+were made on two computers at the same time. Be sure to backup your data
+regularly if you plan to save your content remotely.
 
 === Dual boot ===
 
@@ -385,7 +429,7 @@ If you omit the last two commands, your PDF won't have an index of tags.
 
 If you run into any problems during the conversion, the easiest way to
 solve them is to install a latex editor (e.g. [Kile
-http://kile.sourceforge.net]) and do the conversion with it. That way
+https://apps.kde.org/kile/]) and do the conversion with it. That way
 you can see the errors right away and get rid of them by editing the
 file.
 
@@ -403,10 +447,14 @@ the same directory.
 
 || General              |                        |
 | Show help             | <Ctrl> + H             |
-| Find                  | <Ctrl> + F             |
+| Save                  | <Ctrl> + S             |
+| Search                | <Ctrl> + F             |
+| Switch edit/preview   | <Ctrl> + P             |
+| Undo / Redo           | <Ctrl> + Z / <Ctrl> + Y |
 | Export                | <Ctrl> + E             |
 | Spellcheck            | F7                     |
 | Fullscreen            | F11                    |
+| Preferences           | <Ctrl> + <Alt> + P     |
 || Navigation           |                        |
 | Go back one day       | <Ctrl> + PageUp        |
 | Go forward one day    | <Ctrl> + PageDown      |
@@ -414,29 +462,29 @@ the same directory.
 || Insert               |                        |
 | Insert link           | <Ctrl> + L             |
 | Insert date/time      | <Ctrl> + D             |
+| Insert line break     | <Ctrl> + Return        |
 || Format               |                        |
 | Bold                  | <Ctrl> + B             |
 | Italic                | <Ctrl> + I             |
 | Monospace             | <Ctrl> + M             |
 | Underline             | <Ctrl> + U             |
 | Strikethrough         | <Ctrl> + K             |
-| Remove format         | <Ctrl> + R             |
+| Clear format          | <Ctrl> + R             |
 
 You can find more shortcuts in the menus in the main menu bar.
 
 
 == Encryption ==
 
-You can use e.g. [TrueCrypt http://www.truecrypt.org] to encrypt your
-journal. The general idea is to create and mount an encrypted folder
-with TrueCrypt and put your journal files in there.
+RedNotebook does not encrypt your journal itself. The easiest way to
+protect your diary and all other personal files is to encrypt your
+whole disk. Most Linux distributions offer this during installation,
+Windows has BitLocker and macOS has FileVault. This is especially useful
+for laptop users, because their computers are more likely to be stolen.
+If you encrypt your disk, all RedNotebook data will be encrypted, too.
 
-In many Linux distributions it has become pretty easy to encrypt your
-entire home partition. I would recommend to do that to anyone who
-wishes to protect her/his diary and all other personal files. This
-method is especially useful for laptop users, because their computers
-are more likely to be stolen. If you encrypt your home partition all
-RedNotebook data will be encrypted, too.
+Alternatively, you can use e.g. [VeraCrypt https://www.veracrypt.fr] to
+create an encrypted folder and put your journal files in there.
 
 
 == Dark Mode ==
@@ -560,12 +608,13 @@ For example, to have a German interface, start a terminal and call
 On **Windows**, set or create the LANGUAGE environment variable with the
 desired language code (e.g., de, de_DE or de_DE.UTF-8):
 
-+ Right-click My Computer and click Properties.
-+ In the System Properties window, click on the Advanced tab
-  (Windows XP) or go to Advanced System Settings (Windows 7).
-+ In the Advanced section, click the Environment Variables button.
-+ Click the New button and insert LANGUAGE at the top and your
-  [language code ""http://en.wikipedia.org/wiki/ISO_639-1""] at the bottom.
++ Open the Start menu, search for "environment variables" and select
+  "Edit environment variables for your account".
++ Under "User variables", click on "New".
++ Enter LANGUAGE as the variable name and your
+  [language code ""https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes""]
+  as the value.
++ Restart RedNotebook.
 
 
 === Titles ===
@@ -618,7 +667,7 @@ To install rednotebook use ``sudo apt-get install rednotebook``.
 ```
 class Robot:
     def greet(self):
-        print 'Hello World'
+        print("Hello World")
 
 robot = Robot()
 robot.greet()
@@ -638,7 +687,12 @@ character on the line.
 === List of all entries ===
 
 To get a list of your entries search for "-". You can sort the
-resulting list chronologically by pressing the "Date" button.
+resulting list chronologically by clicking on the "Date" column header.
+
+=== Statistics ===
+
+"Journal" -> "Statistics" shows the number of words, entries and other
+statistics for your whole journal and for the selected day.
 
 
 == Command line options ==
@@ -659,7 +713,7 @@ scheme <year>-<month>.txt (e.g. 2010-05.txt). Obviously these files
 correspond to months (e.g. May 2010).
 
 Each month file contains plain text for the days of that month.
-The text is actually [YAML www.yaml.org] markup. Without the
+The text is actually [YAML https://yaml.org] markup. Without the
 (unnecessary) python directives the files look like this:
 
 ```
@@ -676,17 +730,20 @@ dictionary. It can have a key "text" whose value will be inserted in
 the main content area. Additionally there can be multiple other keys
 that stand for the categories that belong to that day. Each category
 contains a dictionary mapping category entries to the null value.
+Categories are an older alternative to hashtags. They are edited in the
+tags pane on the right, which is hidden by default. To show it, set
+``showTagsPane=1`` in the configuration file.
 
 In summary the data format is a hierarchy of dictionaries. This way the
 format can be easily extended if the need for that arises.
 
-All textual content can be formatted with http://txt2tags.org markup.
+All textual content can be formatted with https://txt2tags.org markup.
 
 
 == Questions ==
 
-If you have any questions or comments, feel free to post them on the
-mailing list or contact me directly.
+If you have any questions or comments, feel free to post them in the
+[discussions {discussion_url}] or contact me directly.
 
 
 == Bugs ==
