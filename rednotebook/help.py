@@ -130,294 +130,193 @@ example_content = [welcome_day, multiple_entries_day]
 
 help_text = """
 == Layout ==
-On the left, you find the calendar, the search box and the word clouds.
-The main text field on the right shows the entry of the selected day.
 
-{preview1} Press <Ctrl> + P to switch between the two modes. In the
-preferences, you can let RedNotebook switch automatically: days with text
-are then shown in preview mode and empty days in edit mode. If RedNotebook
-cannot show the preview inside its window, the button is called "Preview in
-Browser" and opens the preview in your web browser.
+{preview1} Switch between them with the "Preview" and "Edit" buttons or
+<Ctrl> + P. If RedNotebook cannot show the preview in its window, the
+button is called "Preview in Browser" and opens your web browser.
 
-
-== Text ==
-The main text field is the container for your normal diary entries like this one:
-
-{example_entry}
+The left side shows the calendar, the search box and the clouds.
 
 
 == Format ==
 
-As you see, the text can be formatted **bold**, //italic//, --struck through--
-and __underlined__. The editor highlights this markup while you type. As a
-convenience, you can also select some text and use the "Format" button or
-its keyboard shortcuts (see below).
+Entries can contain formatted text like this:
 
-A blank line starts a new **paragraph**. Two backslashes (``\\\\``) at the
-end of a line or <Ctrl> + Return result in a **newline**.
+{example_entry}
 
-To see the result, switch to preview mode. You can also see how this text
-was formatted by looking at its [source source.txt].
+RedNotebook uses [txt2tags https://txt2tags.org] markup. The editor
+highlights it while you type, and the "Format" menu applies it to the
+selected text. To see how this help was written, look at its
+[source source.txt].
 
-**Lists** can be created by using the following syntax, if you use "+"
-instead of "-" you can create a **numbered list**:
+|| Markup                  | Result                                   |
+| ``**bold**``             | **bold**                                 |
+| ``//italic//``           | //italic//                               |
+| ``__underlined__``       | __underlined__                           |
+| ``--struck through--``   | --struck through--                       |
+| ""``monospace``""        | ``monospace``                            |
+| ``= Title =``            | Title (up to five "=" for smaller titles) |
+| ``+ Title +``            | Numbered title                           |
+| ``- item``               | Bullet list item                         |
+| ``+ item``               | Numbered list item                       |
+| ``====================`` | Horizontal line                          |
+| ``% comment``            | Line hidden in preview and exports       |
+
+A blank line starts a new paragraph. For a line break, end the line with
+two backslashes (``\\\\``) or press <Ctrl> + Return. Indent list items to
+nest them, and end lists with two blank lines:
 
 ```
-- First Item
-  - Indented Item
-- Do not forget two blank lines after a list
+- First item
+  - Indented item
+- Two blank lines end the list
 
 
 ```
+
+More markup:
+
+- **Verbatim text:** Surround text with two backquotes (`) on each side.
+  For a block, put three backquotes on their own lines before and after it.
+- **Unparsed text:** Markup between two pairs of double quotes is not
+  interpreted: ""**not bold**"".
+- **Raw text:** Text between two pairs of single quotes is copied
+  unchanged into exports, e.g., ``''<font color="red">Red</font>''`` for
+  HTML or ``''$a^2$''`` for LaTeX.
+- **Formulas:** Write ``$$x^2 + y^2 = z^2$$`` or ``\\[x^2 + y^2 = z^2\\]``
+  for display math and ``\\(x^2\\)`` for inline math like \\(x^2\\).
+  Formulas appear in the preview and in LaTeX exports.
 
 
 == Hashtags ==
-{tags_par}
 
-Hashtags are highlighted in the text and listed in the tag cloud on the
-left. Click on a hashtag in the cloud to see all days that use it.
+{tags_par} Hashtags are highlighted in the text and listed in the cloud.
+Click on a hashtag in the cloud to see all days that use it.
 
 
-== Images, Files and Links ==
+== Images, files and links ==
 
-RedNotebook lets you insert images, files and links into your entries.
-To do so, select the appropriate option in the "Insert" menu above the
-main text field. The text will be inserted at the current cursor
-position. You can insert several pictures at once and optionally set
-their width in pixels. To change the width later, edit the number after
-the question mark in the picture markup.
+The "Insert" menu adds pictures, links to files and websites, lists,
+titles, lines and the current date at the cursor position. You can
+insert several pictures at once and set their width in pixels. To change
+the width later, edit the number after the question mark in the picture
+markup.
 
-Note that the things you insert are only linked to, but not copied into
-your journal directory. If you move files into your journal directory,
-you can link to them with paths relative to that directory (e.g.,
-``[""pictures/holiday"".jpg]``). This way, they are also included in
-your backups.
+Inserted files are only linked, not copied into your journal. If you
+keep files in your journal directory, you can link to them with paths
+relative to it (e.g., ``[""pictures/holiday"".jpg]``). Then your backups
+include them, too.
 
-With the "Insert" menu you cannot insert **links to directories** on
-your computer. Those can be inserted manually however
-(``[Home ""file:///home/""]`` becomes [Home ""file:///home/""]).
+Links to directories have to be typed manually:
+``[Home ""file:///home/""]`` becomes [Home ""file:///home/""].
 
 
 == Entry references ==
 
-You can reference days in your journal by simply writing the date in
-[YYYY-MM-DD] format. A date like [2019-02-14] will be rendered as a clickable
-link in preview mode.
-
-Alternatively, you can name your references. For example,
-
-  ``[Today 2019-02-14] was a good day.``
-
-will be shown as
-
-  [Today 2019-02-14] was a good day.
+To link to another day, write its date in square brackets, like
+[2019-02-14]. To name the link, put the name before the date
+(``[name YYYY-MM-DD]``): [Today 2019-02-14] was a good day.
 
 
 == {templates} ==
 
 {temp_par}
-The files 1.txt to 7.txt in the template directory correspond to the
-templates for each day of the week, from Monday (1.txt) to Sunday
-(7.txt). The current weekday's template will be filled into the text
-area when you click on "Template". In the menu next to the "Template"
-button, you can insert your named templates, edit them, edit this
-weekday's template and create new templates.
 
-When a template is inserted, every occurrence of ``$date$`` is replaced
-by the current date. You can set the date format in the preferences.
+The weekday templates are the files 1.txt (Monday) to 7.txt (Sunday) in
+the template directory. Clicking "Template" inserts the template of the
+current weekday. Every ``$date$`` in a template is replaced by the
+current date, using the date format from the preferences.
 
 
 == Search ==
 
-On the left you find the search box (<Ctrl> + F). By default,
-RedNotebook searches while you type. Click on a day in the search
-results to jump to it. The newest results are shown first. Click on the
-"Date" column header to change the order.
+Type into the search box on the left (<Ctrl> + F) to search while you
+type. Click on a result to jump to that day. The newest results come
+first. Click on the "Date" column header to change the order.
 
-The search ignores case. You can search for text, dates (e.g., 2014,
-2014-01, 2014-01-19) and hashtags. If you combine hashtags and text, the
-text is only searched in the days that have all these hashtags. For
-example, "#work meeting" finds all days tagged with #work that contain
-the word "meeting".
+The search ignores case and finds text, dates (e.g., 2014, 2014-01 or
+2014-01-19) and hashtags. Combining hashtags and text only searches the
+days with all these hashtags: "#work meeting" finds the days tagged
+#work that mention "meeting". To list all entries, search for "-".
 
-**Replace:** When a search has results, a "Replace" field appears below
-the search box. Type the new text there and press Enter to replace the
-search text in all entries of your journal.
+When a search has results, a "Replace" field appears below the search
+box. Type the new text and press Enter to replace the search text in all
+entries.
 
 
 == Clouds ==[clouds]
 
-The clouds on the left show the hashtags and words that you use most
-often. Click on a word or hashtag to search for it. The clouds are
-refreshed whenever the journal is saved. Links and file names are not
-included.
+The clouds on the left show your most frequent hashtags and words. Click
+on one to search for it. The clouds are updated whenever the journal is
+saved. The word cloud leaves out links, file names and words with four
+letters or less.
 
-If a word appears in the cloud that you don't want to see there,
-right-click on it and select to hide it. Alternatively, you can open the
-preferences and add the word to the "Exclude from cloud" list. Words with
-four letters or less are not shown, unless you add them to the "Include
-small words in cloud" list. [Regular expressions
-https://docs.python.org/3/library/re.html] are allowed in both lists.
-If you want to hide words with special characters, you can escape them
-with a backslash: 3\\.50\\?
+To hide a word, right-click on it or add it to the "Exclude from cloud"
+list in the preferences. To show a short word, add it to the "Include
+small words in cloud" list. Both lists accept
+[regular expressions https://docs.python.org/3/library/re.html], so
+escape special characters with a backslash (e.g., 3\\.50\\?). Excluding
+.* hides all words and hashtags.
 
-You can limit the number of hashtags in the cloud with the "Tags in
-cloud" option. If this option is set to 0, no hashtags are displayed.
-
-You can **hide the word cloud** by adding the regular expression .* to
-the "Exclude from cloud" list. This will filter out all words.
+The "Tags in cloud" option limits the number of hashtags in the cloud.
+Set it to 0 to hide all hashtags.
 
 
-== Spellcheck ==
+== Spell check ==
 
-RedNotebook supports spellchecking your entries. This feature needs the
-pyenchant library (``python3-enchant`` on Debian and Ubuntu).
-Spellchecking can be turned on and off with "Spell Check" in the "Edit"
-menu (F7).
+Turn spell checking on and off with "Edit" -> "Spell Check" (F7). To
+change the language, right-click on the text in edit mode and choose it
+from the "Languages" submenu. Spell checking needs the pyenchant library
+(``python3-enchant`` on Debian and Ubuntu).
 
-You can select the spellchecking language by right-clicking on the main
-text area (in edit mode) and choosing it from the submenu "Languages".
+=== Custom dictionaries on Windows ===
 
-=== Adding custom dictionaries under Windows ===
-
-Use Hunspell dictionaries (not Aspell) with RedNotebook on Windows:
-
-+ Download the desired language files (.aff and .dic) from a Hunspell source, e.g., https://github.com/wooorm/dictionaries.
-+ Place both files into <RedNotebook Dir>\\share\\enchant\\myspell\\.
-+ Restart RedNotebook and pick the language via right-click → Languages in the editor.
-
-
-Notes:
-- You do not need prezip-bin or Aspell on Windows.
-- If multiple dictionaries use generic names (like index.aff / index.dic),
-  rename the files before copying so they are unique (e.g., es.aff / es.dic, es_PE.aff / es_PE.dic).
++ Download the Hunspell files (.aff and .dic) for your language, e.g.,
+  from https://github.com/wooorm/dictionaries. Aspell dictionaries don't
+  work.
++ Copy both files into ``<RedNotebook Dir>\\share\\enchant\\myspell``.
+  Rename files with generic names like index.aff and index.dic first
+  (e.g., to es.aff and es.dic).
++ Restart RedNotebook and choose the language as described above.
 
 
-== Options ==
+== Preferences ==
 
-Make sure you check out the customizable options in the preferences
-dialog ("Edit" -> "Preferences" or <Ctrl> + <Alt> + P). There you can,
-for example, change the fonts and the date format, turn off searching
-while you type and automatic indentation, configure the clouds and let
-RedNotebook switch between edit and preview mode automatically.
+The preferences ("Edit" -> "Preferences" or <Ctrl> + <Alt> + P) let you
+change the fonts and date formats, configure the clouds, switch between
+edit and preview mode automatically, and turn off search-as-you-type and
+automatic indentation.
 
 
-== Save ==
+== Save and backup ==
 
-{save1}
-{save2}
-{save3}
+RedNotebook saves your journal every 10 minutes and when you quit. You
+can also save it with <Ctrl> + S.
 
-Automatic saving happens every 10 minutes, and you can save manually
-with <Ctrl> + S. If your last backup is more than a week old,
-RedNotebook reminds you to make a new one when it starts.
-
-The backup only contains your journal directory. As explained in
-"Images, Files and Links" above, images and files that you insert are
-only linked to, but not copied into your journal directory. If they are
-stored somewhere else, you need to back them up separately.
+To avoid data loss, back up your journal regularly with "Journal" ->
+"Backup", which saves it to a zip file. RedNotebook reminds you when
+your last backup is more than a week old. The backup only contains your
+journal directory, so back up linked files stored elsewhere separately.
 
 
 == Export ==
 
-{save4}
-{save5}
+"Journal" -> "Export" (<Ctrl> + E) exports your journal to plain text,
+HTML or LaTeX. You can export all days, the visible day, a range of days
+or the selected text, choose between text and tags, and only export days
+with certain tags.
 
-The export assistant lets you export all days, the visible day, a range
-of days or the selected text. You can include the text, the tags or both,
-and only export the days that have certain tags.
+To get a PDF, open the HTML export in your browser and print it to a
+PDF file, or convert the LaTeX export.
 
-For compiling the Latex export with ``pdflatex``, see "Convert Latex
-output to PDF" below.
+In LaTeX exports, links need the full path including the protocol, e.g.,
+http://wikipedia.org instead of wikipedia.org and
+file:///home/sam/file.txt instead of /home/sam/file.txt.
 
-**Latex caveats**
+=== Convert LaTeX to PDF ===
 
-Make sure to type all links with the full path including the protocol:
-
-- http://www.wikipedia.org or http://wikipedia.org
-  (--wikipedia.org--, --\"""www.wikipedia.org\"""--)
-- file:///home/sam/myfile.txt (--/home/sam/myfile.txt--)
-
-
-== Synchronize across multiple computers ==[sync]
-
-Syncing RedNotebook with a remote server is easy. You can either use a
-cloud service like Dropbox or save your journal to your own server.
-
-=== Dropbox ===
-
-If you have a [Dropbox https://www.dropbox.com] account, you can just
-save your journal in a subdirectory of the Dropbox folder in your home
-directory. Alternatives to Dropbox, which give you complete control over
-your where your data is stored, include
-[Syncthing https://syncthing.net].
-
-=== Directly save to remote FTP or SSH server ===
-
-With Linux you can have your journal directory on a remote server. To
-use the feature you have to connect your computer to the remote server.
-In the GNOME file manager, click on "Other Locations" and enter the
-server address under "Connect to Server". Be sure to add a bookmark for
-the server. The next time you open RedNotebook you will find your
-server in the "New", "Open" and "Save As" dialogs. There you can select
-a new folder on the server for your journal.
-
-=== External sync with remote server ===
-
-If you have your own server, you might want to try
-[Unison https://github.com/bcpierce00/unison] or ``rsync``. To sync or
-backup your journal you have to sync your journal folder (default is
-"$HOME/.rednotebook/data/") with a folder on your server.
-
-Whichever method you use, close RedNotebook on one computer before you
-open the journal on another one. RedNotebook cannot merge changes that
-were made on two computers at the same time. Be sure to backup your data
-regularly if you plan to save your content remotely.
-
-=== Dual boot ===
-
-Using RedNotebook from multiple operating systems on the same computer
-is also possible. Save your journal with "Journal->Save As" in a
-directory all systems can access. Then on the other systems you can
-open the journal with "Journal->Open".
-
-Optionally, you can also **share your settings** and templates. The
-relevant setting is found in the file "rednotebook/files/default.cfg".
-There you can set the value of ``userDir`` to the path where you want
-to share your settings between the systems.
-
-
-== Portable mode ==
-
-RedNotebook can be run in portable mode. In this mode, the template
-directory, the configuration and the log file are saved in the
-application directory instead of in the home directory. Additionally,
-the path to the last opened journal is remembered relatively to the
-application directory.
-
-To use RedNotebook on a flash drive on Windows, run the installer and
-select a directory on your USB drive as the installation directory.
-You probably don't need the "Start Menu Group" and Desktop icons in
-portable mode.
-
-To **activate portable mode**, change into the files/ directory and in
-the default.cfg file set portable=1.
-
-
-== Convert Latex output to PDF ==
-
-RedNotebook can't export directly to PDF. Besides printing the HTML
-export from your browser, you can export your journal to Latex and
-convert the result to PDF. Here is how you do it:
-
-=== Linux ===
-
-For the conversion on Linux you need some extra packages:
-texlive-latex-base and texlive-latex-recommended. Maybe you also need
-texlive-latex-extra. Those contain the pdflatex program and are
-available in the repositories of most Linux distros.
-
-You can convert the .tex file to PDF by using the following commands:
+On Linux, install texlive-latex-base and texlive-latex-recommended (and
+maybe texlive-latex-extra). Then run:
 
 ```
 pdflatex your-rednotebook-export.tex
@@ -425,161 +324,117 @@ makeindex your-rednotebook-export
 pdflatex your-rednotebook-export.tex
 ```
 
-If you omit the last two commands, your PDF won't have an index of tags.
+The last two commands add an index of tags. On Windows, you can use
+[MiKTeX https://miktex.org] with an editor like
+[TeXnicCenter https://www.texniccenter.org]. LaTeX editors such as
+[Kile https://apps.kde.org/kile/] also make it easier to fix errors.
 
-If you run into any problems during the conversion, the easiest way to
-solve them is to install a latex editor (e.g. [Kile
-https://apps.kde.org/kile/]) and do the conversion with it. That way
-you can see the errors right away and get rid of them by editing the
-file.
 
-=== Windows ===
+== Synchronize across computers ==[sync]
 
-You can open an exported Latex file with Texniccenter and convert it to
-PDF with MikTex. Visit www.texniccenter.org and www.miktex.org for the
-programs and instructions. Basically, you have to download both
-programs, open the .tex file with Texniccenter and select "Build
-Output" from the "Output" menu. The program will then create the PDF in
-the same directory.
+Save your journal in a synchronized folder, e.g., with
+[Dropbox https://www.dropbox.com] or [Syncthing https://syncthing.net],
+or sync the journal directory (default: "$HOME/.rednotebook/data/") with
+your own server, e.g., with [Unison https://github.com/bcpierce00/unison]
+or ``rsync``. On Linux, you can also connect to a server in your file
+manager (in GNOME Files: "Other Locations") and then choose a folder on
+it in the "New", "Open" and "Save As" dialogs.
+
+Close RedNotebook on one computer before you open the journal on
+another one. RedNotebook cannot merge changes made on two computers at
+the same time.
+
+=== Dual boot ===
+
+To use your journal from several operating systems on one computer, save
+it with "Journal" -> "Save As" in a directory that all systems can
+access and open it with "Journal" -> "Open" on the other systems. To
+share settings and templates as well, set ``userDir`` in the file
+files/default.cfg in the RedNotebook directory.
+
+
+== Portable mode ==
+
+In portable mode, RedNotebook keeps its configuration, templates and log
+file in the application directory instead of your home directory and
+remembers the journal path relative to the application directory. To
+activate it, set ``portable=1`` in files/default.cfg in the application
+directory. To run RedNotebook from a USB drive on Windows, install it
+into a directory on the drive and activate portable mode.
 
 
 == Keyboard shortcuts ==
 
-|| General              |                        |
-| Show help             | <Ctrl> + H             |
-| Save                  | <Ctrl> + S             |
-| Search                | <Ctrl> + F             |
-| Switch edit/preview   | <Ctrl> + P             |
+|| General              |                         |
+| Show help             | <Ctrl> + H              |
+| Save                  | <Ctrl> + S              |
+| Search                | <Ctrl> + F              |
+| Switch edit/preview   | <Ctrl> + P              |
 | Undo / Redo           | <Ctrl> + Z / <Ctrl> + Y |
-| Export                | <Ctrl> + E             |
-| Spellcheck            | F7                     |
-| Fullscreen            | F11                    |
-| Preferences           | <Ctrl> + <Alt> + P     |
-|| Navigation           |                        |
-| Go back one day       | <Ctrl> + PageUp        |
-| Go forward one day    | <Ctrl> + PageDown      |
-| Go to today           | <Alt> + Home (Pos1)    |
-|| Insert               |                        |
-| Insert link           | <Ctrl> + L             |
-| Insert date/time      | <Ctrl> + D             |
-| Insert line break     | <Ctrl> + Return        |
-|| Format               |                        |
-| Bold                  | <Ctrl> + B             |
-| Italic                | <Ctrl> + I             |
-| Monospace             | <Ctrl> + M             |
-| Underline             | <Ctrl> + U             |
-| Strikethrough         | <Ctrl> + K             |
-| Clear format          | <Ctrl> + R             |
+| Export                | <Ctrl> + E              |
+| Spell check           | F7                      |
+| Fullscreen            | F11                     |
+| Preferences           | <Ctrl> + <Alt> + P      |
+|| Navigation           |                         |
+| Go back one day       | <Ctrl> + PageUp         |
+| Go forward one day    | <Ctrl> + PageDown       |
+| Go to today           | <Alt> + Home (Pos1)     |
+|| Insert               |                         |
+| Insert link           | <Ctrl> + L              |
+| Insert date/time      | <Ctrl> + D              |
+| Insert line break     | <Ctrl> + Return         |
+|| Format               |                         |
+| Bold                  | <Ctrl> + B              |
+| Italic                | <Ctrl> + I              |
+| Monospace             | <Ctrl> + M              |
+| Underline             | <Ctrl> + U              |
+| Strikethrough         | <Ctrl> + K              |
+| Clear format          | <Ctrl> + R              |
 
-You can find more shortcuts in the menus in the main menu bar.
+The menus show more shortcuts.
 
 
 == Encryption ==
 
-RedNotebook does not encrypt your journal itself. The easiest way to
-protect your diary and all other personal files is to encrypt your
-whole disk. Most Linux distributions offer this during installation,
-Windows has BitLocker and macOS has FileVault. This is especially useful
-for laptop users, because their computers are more likely to be stolen.
-If you encrypt your disk, all RedNotebook data will be encrypted, too.
-
-Alternatively, you can use e.g. [VeraCrypt https://www.veracrypt.fr] to
-create an encrypted folder and put your journal files in there.
+RedNotebook does not encrypt your journal. To protect it, encrypt your
+whole disk: most Linux distributions offer this during installation,
+Windows has BitLocker and macOS has FileVault. Alternatively, keep your
+journal in an encrypted folder, e.g., with
+[VeraCrypt https://www.veracrypt.fr].
 
 
-== Dark Mode ==
+== Themes and dark mode ==
 
-RedNotebook follows your system's theme settings by default. Here are
-platform-specific instructions for enabling dark mode:
+RedNotebook follows your system theme. To force a dark theme, set the
+environment variable GTK_THEME to Adwaita-dark (on some systems,
+Adwaita:dark or HighContrastInverse):
 
-=== Linux (GNOME/GTK environments) ===
-
-On most modern Linux distributions with GNOME, you can enable dark mode
-for GTK applications like RedNotebook:
-
-+ **Using GNOME Tweaks (recommended):**
-  - Install ``gnome-tweaks`` if not already installed
-  - Open GNOME Tweaks
-  - Navigate to "Appearance"
-  - Change "Legacy Applications" to:
-    - "Adwaita-dark" (older systems)
-    - "HighContrastInverse" (Debian 13/Trixie and newer)
-  - Restart RedNotebook
-+ **Using environment variables:**
-  - Set ``GTK_THEME=Adwaita:dark`` or ``GTK_THEME=Adwaita-dark``
-  - Start RedNotebook from terminal: ``GTK_THEME=Adwaita-dark rednotebook``
-  - Or add to your shell profile to make it permanent
+- **Linux:** Start RedNotebook with ``GTK_THEME=Adwaita-dark rednotebook``
+  or add ``export GTK_THEME=Adwaita-dark`` to your shell profile. In GNOME
+  Tweaks, you can also set "Appearance" -> "Legacy Applications" to
+  Adwaita-dark (HighContrastInverse on Debian 13 and newer).
+- **Flatpak:** Run
+  ``flatpak override --user --env=GTK_THEME=Adwaita-dark app.rednotebook.RedNotebook``
+  or add the variable in
+  [Flatseal https://flathub.org/apps/com.github.tchx84.Flatseal].
+- **Windows:** Add GTK_THEME as a user environment variable (see
+  "Language" below).
 
 
-=== Flatpak installations ===
+=== Other themes on Windows ===
 
-For RedNotebook installed via Flatpak:
-
-+ Install Flatseal (a permissions manager for Flatpak)
-+ Open Flatseal
-+ Navigate to "All Applications" (global settings)
-+ In the "Environment" section, add: ``GTK_THEME=Adwaita-dark``
-+ Restart RedNotebook
-
-
-Alternatively, you can use the command line:
-``flatpak override --user --env=GTK_THEME=Adwaita-dark``
-
-=== General method (all platforms) ===
-
-You can force dark mode by setting the GTK_THEME environment variable:
-
-- **Linux/macOS:** ``export GTK_THEME=Adwaita-dark``
-- **Windows:** Set GTK_THEME=Adwaita-dark in system environment variables
-
-
-Note: The exact theme name may vary depending on your system. Common
-dark theme names include: Adwaita-dark, Adwaita:dark, HighContrastInverse.
-
-
-== Appearance on Windows ==
-
-You can use a GTK3 compatible theme to change the appearance of your
-RedNotebook installation. Once you find a GTK3 compatible theme, copy
-the theme into ``<RedNotebook Dir>\\share\\themes``, e.g.,
-``C:\\Program Files (x86)\\RedNotebook\\share\\themes`` and then edit
-``C:\\Program Files (x86)\\RedNotebook\\etc\\gtk-3.0\\settings.ini`` to
-comment out the current theme setting and add your own.
-
-For example, for using the [FlatStudio https://www.gnome-look.org/p/1013733/]
-theme, download the ``*.tar.gz``
-file and extract it. Out of the four themes -- FlatStudio,
-FlatStudioDark, FlatStudioLight, FlatStudioGray -- pick one of the
-folders (e.g., FlatStudioDark) and copy it into
-``<RedNotebook Dir>\\share\\themes``. Then edit
-``etc\\gtk-3.0\\settings.ini`` so it looks similar to this:
+Copy a GTK 3 theme, e.g., FlatStudioDark from
+[FlatStudio https://www.gnome-look.org/p/1013733/], into
+``<RedNotebook Dir>\\share\\themes``. Then replace the theme name in
+``<RedNotebook Dir>\\etc\\gtk-3.0\\settings.ini``:
 
 ```
 [Settings]
-# gtk-theme-name=win32
 gtk-theme-name=FlatStudioDark
 ```
 
-Finally, relaunch RedNotebook.
-
-
-Alternative 1: set GTK_THEME=FlatStudioDark in user environment variables.
-This overrides the theme set in ``settings.ini`` and persists even after
-reinstalling RedNotebook. However, this might change the theme of every GTK
-application on Windows.
-
-Alternative 2: set GTK_THEME=FlatStudioDark in the
-[application shortcut ""https://stackoverflow.com/a/34769146/1176315""] as follows:
-
-```
-C:\\Windows\\System32\\cmd.exe /c "SET GTK_THEME=FlatStudioDark&& ^
-START /D ^"C:\\Program Files (x86)\\RedNotebook^" rednotebook.exe"
-```
-
-Then set application to ``Run: Minimized`` (in application shortcut properties).
-This also overrides the theme set in ``settings.ini``. This won't affect any other
-app but it does change the shortcut icon to a cmd icon, as expected.
-
+Alternatively, set the GTK_THEME environment variable to the theme name.
+This changes the theme of all GTK applications, though.
 
 
 == Tips ==
@@ -587,112 +442,28 @@ app but it does change the shortcut icon to a cmd icon, as expected.
 
 === Week numbers ===
 
-If you'd like to see the week numbers in the calendar, you can set the
-value of weekNumbers to 1 in the configuration file. This file normally
-resides at $HOME/.rednotebook/configuration.cfg.
+To show week numbers in the calendar and in exports, close RedNotebook
+and set ``weekNumbers=1`` in $HOME/.rednotebook/configuration.cfg.
 
 === Language ===
 
-To change the language on **Linux**, use the environment
-variables LANGUAGE, LC_CTYPE and/or LC_TIME:
+RedNotebook uses your system language. To choose another one, set the
+environment variable LANGUAGE to a
+[language code https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes]
+(e.g., de or de_DE):
 
-- LANGUAGE sets the language for the interface (i.e., text on buttons, menus, etc.).
-- LC_CTYPE sets the language for the spell checker.
-- LC_TIME sets the language for the date strings (weekday names, month names, etc.).
+- **Linux:** Start RedNotebook with ``LANGUAGE=de_DE.utf8 rednotebook``.
+  LC_CTYPE sets the spell checking language, LC_TIME the language of
+  dates and LC_ALL both.
+- **Windows:** Search for "environment variables" in the Start menu,
+  open "Edit environment variables for your account" and add the user
+  variable LANGUAGE. Then restart RedNotebook.
 
-
-The environment variable LC_ALL sets both LC_CTYPE and LC_TIME simultaneously.
-For example, to have a German interface, start a terminal and call
-``LANGUAGE=de_DE.utf8 rednotebook``.
-
-On **Windows**, set or create the LANGUAGE environment variable with the
-desired language code (e.g., de, de_DE or de_DE.UTF-8):
-
-+ Open the Start menu, search for "environment variables" and select
-  "Edit environment variables for your account".
-+ Under "User variables", click on "New".
-+ Enter LANGUAGE as the variable name and your
-  [language code ""https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes""]
-  as the value.
-+ Restart RedNotebook.
-
-
-=== Titles ===
-
-You can insert titles into your post by adding "="s around your title
-text. = My Title = is the biggest heading, ===== My Title ===== is
-the smallest heading. A title line can only contain the title, nothing
-else.
-
-Numbered titles can be created by using "+" instead of "=". ""+ My
-Title +"" produces a title like "1.", +++++ My Title +++++ produces a
-title like 0.0.0.0.1
-
-=== Math Formulas ===
-
-RedNotebook supports mathematical formulas that render in preview (via MathJax)
-and in LaTeX exports:
-
-**Display math** (centered on its own line):
-- ``$$x^2 + y^2 = z^2$$``
-- ``\\[x^2 + y^2 = z^2\\]``
-
-
-**Inline math** (within text):
-- ``\\(x^2\\)`` produces inline math like \\(x^2\\)
-
-
-=== Raw Formatting (export-only) ===
-
-Sometimes you want content that is only inserted into LaTeX (or raw HTML in
-other exports) and not rendered by the preview engine. For this, surround the
-raw snippet with two single quotes:
-
-||   Text                  |   Output (preview)                     |
-| ``''<font color="red">Red</font>''`` | ''<font color="red">Red</font>'' |
-| ``''$a^2$''``            | ''$a^2$'' (''a<sup>2</sup>'' only appears formatted in LaTeX export) |
-
-=== Verbatim text (Preserve format) ===
-
-To insert preformatted text preserving newlines and spaces, you can
-use the backquotes (`). Use 2 backquotes for inline insertions and 3
-backquotes if you want to insert a whole paragraph.
-For paragraphs be sure to put the backquotes on their own line.
-
-Two examples (have a look at the [source source.txt] to see how it's
-done):
-
-To install rednotebook use ``sudo apt-get install rednotebook``.
-
-```
-class Robot:
-    def greet(self):
-        print("Hello World")
-
-robot = Robot()
-robot.greet()
-```
-
-=== Unparsed text ===
-
-Formatting commands inside two pairs of "" are not interpreted (""**not
-bold**"").
-
-=== Comments ===
-
-Comments can be inserted after percent signs (**%**). They will not be
-shown in the preview and the exports. The % has to be the first
-character on the line.
-
-=== List of all entries ===
-
-To get a list of your entries search for "-". You can sort the
-resulting list chronologically by clicking on the "Date" column header.
 
 === Statistics ===
 
-"Journal" -> "Statistics" shows the number of words, entries and other
-statistics for your whole journal and for the selected day.
+"Journal" -> "Statistics" shows word counts and other numbers for your
+journal and the selected day.
 
 
 == Command line options ==
@@ -704,17 +475,9 @@ statistics for your whole journal and for the selected day.
 
 == Data format ==
 
-The content of a RedNotebook journal is saved in a directory with many
-files, not just one file. The directory name is used as a name for the
-journal.
-
-In the directory there are several files all conforming to the naming
-scheme <year>-<month>.txt (e.g. 2010-05.txt). Obviously these files
-correspond to months (e.g. May 2010).
-
-Each month file contains plain text for the days of that month.
-The text is actually [YAML https://yaml.org] markup. Without the
-(unnecessary) python directives the files look like this:
+A journal is a directory of plain text files, one per month, named
+<year>-<month>.txt (e.g., 2010-05.txt). The directory name is the name
+of the journal. The files contain [YAML https://yaml.org] like this:
 
 ```
 24: {{text: "This is a normal text entry."}}
@@ -723,37 +486,16 @@ The text is actually [YAML https://yaml.org] markup. Without the
   text: "This is another text entry, shown in the main text area."
 ```
 
-As you can see, the data format uses a dictionary (hashmap) for storing
-the information. The outer dictionary has the day numbers as keys and
-the day content as values. The day values consist of another
-dictionary. It can have a key "text" whose value will be inserted in
-the main content area. Additionally there can be multiple other keys
-that stand for the categories that belong to that day. Each category
-contains a dictionary mapping category entries to the null value.
-Categories are an older alternative to hashtags. They are edited in the
-tags pane on the right, which is hidden by default. To show it, set
+The keys are day numbers. Each day maps "text" to its entry and can have
+further keys for categories, which map entries to null. Categories are an
+older alternative to hashtags and are edited in the tags pane, which is
+hidden by default. To show it, close RedNotebook and set
 ``showTagsPane=1`` in the configuration file.
 
-In summary the data format is a hierarchy of dictionaries. This way the
-format can be easily extended if the need for that arises.
 
-All textual content can be formatted with https://txt2tags.org markup.
+== Questions and bugs ==
 
-
-== Questions ==
-
-If you have any questions or comments, feel free to post them in the
-[discussions {discussion_url}] or contact me directly.
-
-
-== Bugs ==
-
-There is no software without bugs, so if you encounter one please drop
-me a note. This way RedNotebook can get better, not only for you, but
-for all users.
-
-Bug reports should go [here {bug_url}],
-but if you don't know how to use that site, a simple mail is equally
-fine.
-
+Ask questions and give feedback in the [discussions {discussion_url}]
+and report bugs in the [issue tracker {bug_url}]. If you don't know how
+to use these sites, a simple mail is equally fine.
 """.format(**globals())
