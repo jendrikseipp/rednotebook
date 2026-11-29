@@ -1,0 +1,55 @@
+1:
+  text: |-
+    === New year ===
+    Started the year with a long walk along the river with the whole family.
+    Resolutions: read more books, cook more often and finally learn to juggle.
+    #goals
+3:
+  text: |-
+    Snow all day. Built a snowman in the garden and drank hot chocolate.
+5:
+  text: |-
+    === Work ===
+    First day back at the office. Planning meeting for the new project, then
+    lunch with the team. #work
+
+    === Evening ===
+    Cooked lentil soup and saw //Monty Python and the Holy Grail// again. #movies
+7:
+  text: |-
+    Long day at the office. The project plan is finally ready.
+8:
+  text: |-
+    === Tiger names ===
+    - Hobbes
+    - Rajah
+    - Shere Khan
+    - Tigger
+
+
+    The family will vote on Sunday. #tiger
+10:
+  text: |-
+    === My day ===
+
+    Today I went to the **pet shop** and bought a #tiger. We went to the --pool-- park and had a nice time there. Afterwards we watched //Life of Brian// (https://en.wikipedia.org/wiki/Life_of_Brian). Tomorrow we will pick a name from [our list 2026-01-08].
+
+    [""tiger"".jpg?300]
+12:
+  text: |-
+    Took the tiger to the vet for a checkup. Everything looks fine, but the vet
+    recommends a bigger garden. #tiger
+14:
+  text: |-
+    === Reading ===
+    Finished //Life of Pi//. A boy, a boat and a tiger. Fitting. #books
+17:
+  text: |-
+    Snowball fight in the garden with the whole family. The #tiger won. #family
+20:
+  text: |-
+    Project presentation at the office went well. Celebrated with pizza and an
+    early night. #work
+23:
+  text: |-
+    Started reading //The Tiger Who Came to Tea// with the kids. #tiger
