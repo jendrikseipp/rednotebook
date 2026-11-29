@@ -1,54 +1,53 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <meta name="keywords" lang="en" content="RedNotebook, diary, journal, free, open, source, Ubuntu, Windows, software" />
-  <meta name="description" lang="en" content="Open source diary and journal software for Linux, Windows and Mac" />
-  <title>***TITLE***</title>
-  <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
-  <link type="text/css" rel="stylesheet" media="all" href="css/defaults.css" />
-  <link type="text/css" rel="stylesheet" media="all" href="css/system-menus.css" />
-  <link type="text/css" rel="stylesheet" media="all" href="css/style.css" />
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#b31200">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:image" content="https://rednotebook.app/screenshots/rednotebook-2.0-1.png">
   <meta name="flattr:id" content="m7lxg0">
-
-  ***SCRIPTS***
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="images/rednotebook.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="front not-logged-in page-node node-type-page no-sidebars">
-
-  <div id="canvas">
-    <div id="wrapper">
-      <div id="header">
-        <a href="index.html"><img src="images/logo.png" alt="Home" id="logo" /></a>
-
-        <div id="primary-links">
-          <ul class="links">
-            <li class="menu-265 active-trail first active"><a href="index.html" title="About" class="active">About</a></li>
-            <li class="menu-375"><a href="downloads.html">Downloads</a></li>
-            <!--<li class="menu-374"><a href="screenshots.html" title="RedNotebook screenshots">Testimonials</a></li>-->
-            <li class="menu-268 last"><a href="participate.html" title="Participate">Participate</a></li>
-          </ul>
-        </div>
-
-        <span id="site-slogan">A cross-platform diary and journal</span>
-      </div>
-
-      <div id="container" class="clear-block">
-        <div id="page">
-          <div id="node-2" class="node node-page">
-            <div class="content">
-
-***CONTENT***
-
-            </div>
-          </div>
-        </div>
-      </div>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="logo" href="index.html">
+        <img src="images/rednotebook.svg" alt="" width="48" height="48">
+        <span class="logo-name">RedNotebook</span>
+      </a>
+      <nav aria-label="Main">
+        {{ nav }}
+      </nav>
     </div>
-  </div>
+  </header>
 
-<script data-goatcounter="https://rednotebook.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+  <main class="wrap">
+{{ content }}
+  </main>
 
+  <footer class="wrap footer">
+    <p>
+      RedNotebook is Free Software under the <a href="https://www.gnu.org/licenses/gpl-2.0.html">GPL</a>.
+      Development by <a href="http://jendrikseipp.de/">Jendrik Seipp</a> and
+      <a href="https://github.com/jendrikseipp/rednotebook/graphs/contributors">contributors</a>.
+      This site is licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>.
+    </p>
+    <p>
+      <a href="https://github.com/jendrikseipp/rednotebook">Source code</a> ·
+      <a href="https://github.com/jendrikseipp/rednotebook/issues">Bug tracker</a> ·
+      <a href="https://hosted.weblate.org/engage/rednotebook/">Translations</a> ·
+      <a href="downloads.html">Donate</a>
+    </p>
+  </footer>
+
+  <script data-goatcounter="https://rednotebook.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
