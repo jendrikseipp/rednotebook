@@ -59,8 +59,8 @@ def parse_releases(changelog, max_releases):
     for line in changelog.read_text(encoding="utf-8").splitlines():
         stripped = line.strip()
         if line.startswith("# "):
-            # Skip unreleased changes.
-            skipping = line.startswith("# next")
+            # Skip unreleased changes ("# next" or "# 2.44 (unreleased)").
+            skipping = line.startswith("# next") or stripped.endswith("(unreleased)")
             if skipping:
                 continue
             if len(releases) == max_releases:
