@@ -1,3 +1,6 @@
+# 2.44 (unreleased)
+* Revise help: fix wrong and outdated statements and the formatting of the dark mode section, document missing features and make the text more concise (#914, @jendrikseipp).
+
 # 2.43 (2026-10-01)
 * Fix applying spell check suggestions, which left the misspelled word unchanged (@gabspeck).
 * Fix segfault on Wayland when setting the window icon (#806, @sjg20).
