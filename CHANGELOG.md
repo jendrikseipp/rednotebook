@@ -1,5 +1,9 @@
 # 2.44 (unreleased)
 * Revise help: fix wrong and outdated statements and the formatting of the dark mode section, document missing features and make the text more concise (#914, @jendrikseipp).
+* Restore window sizes larger than 1024x768 on Wayland (Michael Hirmke).
+* Show the main window only after the journal is loaded to prevent misplaced windows on Wayland, and show a small loading window in the meantime (Michael Hirmke).
+* Speed up opening large journals and compute the clouds in the background (Michael Hirmke).
+* Remember the spell checking language (Michael Hirmke).
 
 # 2.43 (2026-10-01)
 * Fix applying spell check suggestions, which left the misspelled word unchanged (@gabspeck).

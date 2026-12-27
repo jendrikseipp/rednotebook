@@ -135,6 +135,8 @@ class Day:
             self.month.edited = True
 
         self._content = day_content
+        self._hashtags_text = None
+        self._hashtags = []
 
     def _get_content(self):
         return self._content
@@ -168,8 +170,13 @@ class Day:
 
     @property
     def hashtags(self):
-        # The same tag can occur multiple times.
-        return [hashtag.lower() for _, _hash, hashtag in HASHTAG.findall(self.text)]
+        # Searching is slow for large journals, so only repeat it for changed texts.
+        text = self.text
+        if text != self._hashtags_text:
+            # The same tag can occur multiple times.
+            self._hashtags = [hashtag.lower() for _, _hash, hashtag in HASHTAG.findall(text)]
+            self._hashtags_text = text
+        return self._hashtags
 
     @property
     def categories(self):

@@ -97,6 +97,13 @@ class MainWindow:
         self.day_text_field.connect("can-undo-redo-changed", self.update_undo_redo_buttons)
         self.update_undo_redo_buttons()
         self.day_text_field.day_text_view.grab_focus()
+        # Set the language before the menu item below enables the spell checker.
+        self.day_text_field.spell_check_language = self.journal.config.read(
+            "spellcheckLanguage", ""
+        )
+        self.day_text_field.connect(
+            "spell-check-language-changed", self.on_spell_check_language_changed
+        )
         can_spell_check = self.day_text_field.can_spell_check()
         spell_check_enabled = bool(self.journal.config.read("spellcheck"))
         for actiongroup in self.menubar_manager.uimanager.get_action_groups():
@@ -171,7 +178,7 @@ class MainWindow:
 
         self.load_values_from_config()
 
-        self.main_frame.show()
+        # The journal shows the window once it is loaded.
         self.main_frame.set_application(journal)
 
         self.options_manager = OptionsManager(self)
@@ -211,6 +218,9 @@ class MainWindow:
         self.builder.get_object("annotations_pane").set_visible(
             self.journal.config.read("showTagsPane")
         )
+
+    def on_spell_check_language_changed(self, _editor, language):
+        self.journal.config["spellcheckLanguage"] = language
 
     def set_tooltips(self):
         """
@@ -604,6 +614,13 @@ class MainWindow:
         if monitor:
             geometry = monitor.get_geometry()
             screen_width, screen_height = geometry.width, geometry.height
+        elif display and display.get_n_monitors() > 0:
+            # Wayland has no primary monitor, so allow the largest size available.
+            geometries = [
+                display.get_monitor(i).get_geometry() for i in range(display.get_n_monitors())
+            ]
+            screen_width = max(geometry.width for geometry in geometries)
+            screen_height = max(geometry.height for geometry in geometries)
         else:
             screen_width, screen_height = 1024, 768  # safe default
 

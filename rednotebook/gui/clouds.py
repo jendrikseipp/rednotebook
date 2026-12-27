@@ -18,6 +18,7 @@
 import locale
 import logging
 import re
+import time
 from collections import defaultdict
 
 from gi.repository import GLib, Gtk
@@ -28,6 +29,8 @@ from rednotebook.util import utils
 
 
 CLOUD_WORDS = 30
+# Limit for computing the cloud without giving back control to the main loop.
+MAX_STEP_SECONDS = 0.02
 
 CLOUD_CSS = """\
 <style type="text/css">
@@ -62,6 +65,7 @@ class Cloud(browser.HtmlView):
     def __init__(self, journal):
         super().__init__()
         self.journal = journal
+        self._update_steps = None
         self.update_lists()
 
         self.connect("context-menu", self._on_context_menu)
@@ -104,26 +108,42 @@ class Cloud(browser.HtmlView):
         if not force_update:
             return
 
-        GLib.idle_add(self._update)
+        # Replace an update that is still running.
+        steps = self._update_steps = self._update()
+        GLib.idle_add(self._run_update_steps, steps)
 
-    def get_categories_counter(self):
-        counter = defaultdict(int)
-        for day in self.journal.days:
-            for cat in day.categories:
-                counter[f"#{data.escape_tag(cat)}"] += 1
-        return counter
+    def _run_update_steps(self, steps):
+        """Work for a short time only, so that the window stays responsive."""
+        if steps is not self._update_steps:
+            return False
+        end = time.monotonic() + MAX_STEP_SECONDS
+        while time.monotonic() < end:
+            try:
+                next(steps)
+            except StopIteration:
+                self._update_steps = None
+                return False
+        return True
 
     def _update(self):
+        """Generator that updates the cloud and pauses after each day."""
         logging.debug("Update the cloud")
-        self.journal.save_old_day()
+        tag_counter = defaultdict(int)
+        word_count_dict = defaultdict(int)
+        # Fetching the days also saves the current day.
+        for day in self.journal.days:
+            for cat in day.categories:
+                tag_counter[f"#{data.escape_tag(cat)}"] += 1
+            for word in day.get_words():
+                word_count_dict[word.lower()] += 1
+            yield
 
         # TODO: Avoid using an instance variable here.
         self.link_index = 0
 
-        tags_count_dict = list(self.get_categories_counter().items())
+        tags_count_dict = list(tag_counter.items())
         self.tags = self._get_tags_for_cloud(tags_count_dict, self.regexes_ignore)
 
-        word_count_dict = self.journal.get_word_count_dict()
         self.words = self._get_words_for_cloud(
             word_count_dict,
             self.regexes_ignore + self.regexes_special_ignore_words,

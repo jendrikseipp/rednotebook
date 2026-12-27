@@ -44,7 +44,10 @@ except Exception:
 
 
 class Editor(GObject.GObject):
-    __gsignals__ = {"can-undo-redo-changed": (GObject.SIGNAL_RUN_FIRST, None, ())}
+    __gsignals__ = {
+        "can-undo-redo-changed": (GObject.SIGNAL_RUN_FIRST, None, ()),
+        "spell-check-language-changed": (GObject.SIGNAL_RUN_FIRST, None, (str,)),
+    }
 
     def __init__(self, day_text_view):
         super().__init__()
@@ -56,6 +59,8 @@ class Editor(GObject.GObject):
 
         # spell checker
         self._spell_checker = None
+        # Empty string: use the language of the system locale.
+        self.spell_check_language = ""
         self.enable_spell_check(False)
 
         # Enable drag&drop
@@ -289,14 +294,19 @@ class Editor(GObject.GObject):
         else:
             try:
                 self._spell_checker = spellcheck.SpellChecker(
-                    self.day_text_view, filesystem.LANGUAGE
+                    self.day_text_view, self.spell_check_language or filesystem.LANGUAGE
                 )
+                self._spell_checker.connect("notify::language", self._on_spell_check_language)
             except spellcheck.NoDictionariesFound:
                 logging.warning("No spell checking dictionaries found.")
                 self._spell_checker = None
             except Exception as err:
                 logging.error(f"Spell checking could not be enabled. {type(err).__name__}: {err}")
                 self._spell_checker = None
+
+    def _on_spell_check_language(self, spell_checker, _param):
+        self.spell_check_language = spell_checker.language
+        self.emit("spell-check-language-changed", spell_checker.language)
 
     def _disable_spell_check(self):
         if self._spell_checker:

@@ -206,6 +206,7 @@ except (ImportError, AssertionError) as e:
 from rednotebook import backup, storage
 from rednotebook.data import Month
 from rednotebook.gui.main_window import MainWindow
+from rednotebook.gui.splash import SplashWindow
 from rednotebook.util import dates
 from rednotebook.util.statistics import Statistics
 
@@ -258,8 +259,10 @@ class Journal(Gtk.Application):
             self.frame.main_frame.present()
             return
 
+        splash = SplashWindow()
+        splash.show()
+
         self.frame = MainWindow(self)
-        self.frame.main_frame.present()
 
         journal_path = self.get_journal_path()
         if not self.dirs.is_valid_journal_path(journal_path):
@@ -273,6 +276,11 @@ class Journal(Gtk.Application):
             )
             journal_path = self.dirs.default_data_dir
         self.open_journal(journal_path)
+
+        # Loading blocks the main loop. Only show the window afterwards, since
+        # Wayland compositors may otherwise misplace the unresponsive window.
+        self.frame.main_frame.present()
+        splash.close()
 
         self.archiver = backup.Archiver(self)
         GLib.idle_add(self.archiver.check_last_backup_date)
