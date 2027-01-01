@@ -221,6 +221,8 @@ class Journal(Gtk.Application):
         )
         # Let components check if the MainWindow has been created.
         self.frame = None
+        # Only set while the journal is loaded at startup.
+        self.splash = None
 
     def do_startup(self):
         Gtk.Application.do_startup(self)
@@ -259,11 +261,36 @@ class Journal(Gtk.Application):
             self.frame.main_frame.present()
             return
 
-        splash = SplashWindow()
-        splash.show()
+        # Showing the splash window runs the main loop, which can activate us again
+        # if the user launches RedNotebook twice in a row.
+        if self.splash:
+            return
 
-        self.frame = MainWindow(self)
+        self.splash = SplashWindow()
+        try:
+            self.splash.show()
+            self.frame = MainWindow(self)
+            self._open_initial_journal()
+        finally:
+            # Loading blocks the main loop. Only show the window afterwards, since
+            # Wayland compositors may otherwise misplace the unresponsive window.
+            # If loading fails, don't leave the user with only the splash window.
+            if self.frame:
+                self.frame.main_frame.present()
+            self.splash.close()
+            self.splash = None
 
+        self.archiver = backup.Archiver(self)
+        GLib.idle_add(self.archiver.check_last_backup_date)
+
+        # Check for a new version
+        if self.config.read("checkForNewVersion") == 1:
+            utils.check_new_version(self, info.version, startup=True)
+
+        # Automatically save the content after a period of time
+        GLib.timeout_add_seconds(600, self.save_to_disk)
+
+    def _open_initial_journal(self):
         journal_path = self.get_journal_path()
         if not self.dirs.is_valid_journal_path(journal_path):
             logging.error(f"Invalid directory: {journal_path}. Using default journal.")
@@ -276,21 +303,6 @@ class Journal(Gtk.Application):
             )
             journal_path = self.dirs.default_data_dir
         self.open_journal(journal_path)
-
-        # Loading blocks the main loop. Only show the window afterwards, since
-        # Wayland compositors may otherwise misplace the unresponsive window.
-        self.frame.main_frame.present()
-        splash.close()
-
-        self.archiver = backup.Archiver(self)
-        GLib.idle_add(self.archiver.check_last_backup_date)
-
-        # Check for a new version
-        if self.config.read("checkForNewVersion") == 1:
-            utils.check_new_version(self, info.version, startup=True)
-
-        # Automatically save the content after a period of time
-        GLib.timeout_add_seconds(600, self.save_to_disk)
 
     def do_command_line(self, _command_line):
         # Arguments are parsed elsewhere, so we only show the window here.
