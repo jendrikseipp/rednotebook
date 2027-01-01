@@ -211,6 +211,10 @@ from rednotebook.util import dates
 from rednotebook.util.statistics import Statistics
 
 
+# Smaller journals load so fast that the splash window would only flash briefly.
+MIN_JOURNAL_SIZE_FOR_SPLASH = 10 * 1000 * 1000
+
+
 class Journal(Gtk.Application):
     def __init__(self, *args, **kwargs):
         super().__init__(
@@ -221,7 +225,7 @@ class Journal(Gtk.Application):
         )
         # Let components check if the MainWindow has been created.
         self.frame = None
-        # Only set while the journal is loaded at startup.
+        # Only set while a large journal is loaded at startup.
         self.splash = None
 
     def do_startup(self):
@@ -266,19 +270,22 @@ class Journal(Gtk.Application):
         if self.splash:
             return
 
-        self.splash = SplashWindow()
+        journal_path = self.get_journal_path()
         try:
-            self.splash.show()
+            if storage.get_journal_size(journal_path) >= MIN_JOURNAL_SIZE_FOR_SPLASH:
+                self.splash = SplashWindow()
+                self.splash.show()
             self.frame = MainWindow(self)
-            self._open_initial_journal()
+            self._open_initial_journal(journal_path)
         finally:
             # Loading blocks the main loop. Only show the window afterwards, since
             # Wayland compositors may otherwise misplace the unresponsive window.
             # If loading fails, don't leave the user with only the splash window.
             if self.frame:
                 self.frame.main_frame.present()
-            self.splash.close()
-            self.splash = None
+            if self.splash:
+                self.splash.close()
+                self.splash = None
 
         self.archiver = backup.Archiver(self)
         GLib.idle_add(self.archiver.check_last_backup_date)
@@ -290,8 +297,7 @@ class Journal(Gtk.Application):
         # Automatically save the content after a period of time
         GLib.timeout_add_seconds(600, self.save_to_disk)
 
-    def _open_initial_journal(self):
-        journal_path = self.get_journal_path()
+    def _open_initial_journal(self, journal_path):
         if not self.dirs.is_valid_journal_path(journal_path):
             logging.error(f"Invalid directory: {journal_path}. Using default journal.")
             self.show_message(
