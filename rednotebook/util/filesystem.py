@@ -16,6 +16,7 @@
 # -----------------------------------------------------------------------
 
 import codecs
+import glob
 import locale
 import logging
 import os
@@ -32,6 +33,8 @@ REMOTE_PROTOCOLS = ["http", "ftp", "irc"]
 
 IS_WIN = sys.platform.startswith("win")
 IS_MAC = sys.platform == "darwin"
+
+NVIDIA_VENDOR_ID = "0x10de"
 
 LOCAL_FILE_PEFIX = "file:///" if IS_WIN else "file://"
 
@@ -68,13 +71,14 @@ def _is_nvidia_graphics_detected():
     ):
         return True
 
-    # Fallback: use lspci output (best effort, ignore errors/timeouts).
-    try:
-        result = subprocess.run(["lspci"], capture_output=True, text=True, timeout=5)
-        if result.returncode == 0 and "nvidia" in result.stdout.lower():
-            return True
-    except (subprocess.TimeoutExpired, FileNotFoundError):
-        pass
+    # Fallback: look for PCI devices by Nvidia. Running lspci would slow down the startup.
+    for path in glob.glob("/sys/bus/pci/devices/*/vendor"):
+        try:
+            with open(path) as vendor_file:
+                if vendor_file.read().strip() == NVIDIA_VENDOR_ID:
+                    return True
+        except OSError:
+            pass
     return False
 
 
