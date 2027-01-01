@@ -63,6 +63,8 @@ class SplashWindow:
         # Wayland uses the program name as window class.
         program_name = GLib.get_prgname()
         GLib.set_prgname(WINDOW_CLASS)
+        # Keep the startup notification of the launcher for the main window.
+        Gtk.Window.set_auto_startup_notification(False)
         try:
             self.window.set_wmclass(WINDOW_CLASS, WINDOW_CLASS)
             self.window.realize()
@@ -73,6 +75,7 @@ class SplashWindow:
             # Make sure that the drawn content reaches the screen.
             self._process_events(0.05, lambda: False)
         finally:
+            Gtk.Window.set_auto_startup_notification(True)
             GLib.set_prgname(program_name)
 
     def _process_events(self, max_seconds, finished):
