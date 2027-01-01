@@ -19,7 +19,7 @@ import locale
 import logging
 import re
 import time
-from collections import defaultdict
+from collections import Counter
 
 from gi.repository import GLib, Gtk
 
@@ -128,14 +128,13 @@ class Cloud(browser.HtmlView):
     def _update(self):
         """Generator that updates the cloud and pauses after each day."""
         logging.debug("Update the cloud")
-        tag_counter = defaultdict(int)
-        word_count_dict = defaultdict(int)
+        tag_counter = Counter()
+        raw_word_counts = Counter()
         # Fetching the days also saves the current day.
         for day in self.journal.days:
             for cat in day.categories:
                 tag_counter[f"#{data.escape_tag(cat)}"] += 1
-            for word in day.get_words():
-                word_count_dict[word.lower()] += 1
+            raw_word_counts.update(day.get_words())
             yield
 
         # TODO: Avoid using an instance variable here.
@@ -145,7 +144,7 @@ class Cloud(browser.HtmlView):
         self.tags = self._get_tags_for_cloud(tags_count_dict, self.regexes_ignore)
 
         self.words = self._get_words_for_cloud(
-            word_count_dict,
+            data.merge_word_counts(raw_word_counts),
             self.regexes_ignore + self.regexes_special_ignore_words,
             self.regexes_include,
             {tag for tag, _freq in self.tags},

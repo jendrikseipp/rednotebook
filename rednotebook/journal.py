@@ -20,7 +20,7 @@ import itertools
 import logging
 import os
 import sys
-from collections import defaultdict
+from collections import Counter
 
 
 def _fix_webkit_compositing_on_kde():
@@ -629,12 +629,10 @@ class Journal(Gtk.Application):
         """
         Return a dictionary mapping the words to their number of appearance.
         """
-        word_dict = defaultdict(int)
+        raw_counts = Counter()
         for day in self.days:
-            words = day.get_words()
-            for word in words:
-                word_dict[word.lower()] += 1
-        return word_dict
+            raw_counts.update(day.get_words())
+        return data.merge_word_counts(raw_counts)
 
     @property
     def days(self):

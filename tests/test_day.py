@@ -1,4 +1,6 @@
-from rednotebook.data import Day, Month
+from collections import Counter
+
+from rednotebook.data import Day, Month, merge_word_counts
 
 
 def test_to_string():
@@ -42,3 +44,9 @@ def test_hashtags_follow_text_changes():
     assert day.categories == ["category", "other"]
     day.text = ""
     assert day.hashtags == []
+
+
+def test_word_counts():
+    day = Day(Month(2000, 10), 20, {"text": "Foo, foo (bar) ** don't #tag"})
+    # Hashtags are counted twice: in the text and as categories.
+    assert merge_word_counts(Counter(day.get_words())) == {"foo": 2, "bar": 1, "don't": 1, "tag": 2}

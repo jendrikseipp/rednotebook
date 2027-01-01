@@ -2,7 +2,7 @@
 * Revise help: fix wrong and outdated statements and the formatting of the dark mode section, document missing features and make the text more concise (#914, @jendrikseipp).
 * Restore window sizes larger than 1024x768 on Wayland (#917, @nobanzai).
 * Show the main window only after the journal is loaded to prevent misplaced windows on Wayland, and show a small loading window for large journals in the meantime (#917, @nobanzai, @jendrikseipp).
-* Speed up opening large journals and compute the clouds in the background (#917, @nobanzai).
+* Speed up opening large journals and compute the clouds in the background (#917, @nobanzai, @jendrikseipp).
 * Remember the spell checking language (#917, @nobanzai).
 
 # 2.43 (2026-10-01)
