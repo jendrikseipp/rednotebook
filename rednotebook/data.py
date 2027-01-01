@@ -17,6 +17,7 @@
 
 import datetime
 import re
+from collections import Counter
 
 
 TEXT_RESULT_LENGTH = 42
@@ -30,8 +31,10 @@ HASHTAG_EXCLUDES = "|".join((HEX_COLOR, CPP_DIRECTIVES))
 ALPHA = r"[^\W\d_]"
 ALPHA_NUMERIC = r"\w"
 HASHTAG_TEXT = r"{ALPHA_NUMERIC}*{ALPHA}+{ALPHA_NUMERIC}*".format(**locals())
+# Start with the hash and check the character before it afterwards. This is much faster
+# than starting with the previous character, since Python can skip to the next hash.
 HASHTAG_PATTERN = (
-    r"(^|[^{ALPHA_NUMERIC}&#])(#|\uFF03)(?!{HASHTAG_EXCLUDES})"
+    r"([#\uFF03])(?<![{ALPHA_NUMERIC}&#].)(?!{HASHTAG_EXCLUDES})"
     "({HASHTAG_TEXT})".format(**locals())
 )
 
@@ -52,6 +55,20 @@ HASHTAG = re.compile(HASHTAG_PATTERN, flags=re.IGNORECASE)
 
 def escape_tag(tag):
     return tag.lower().replace(" ", "_")
+
+
+def merge_word_counts(raw_counts):
+    """
+    Ignore case and surrounding punctuation in the given word counts.
+
+    Preparing each distinct word once is faster than preparing all words of all days.
+    """
+    counts = Counter()
+    for raw_word, count in raw_counts.items():
+        # Strip all ASCII punctuation except for $, %, @ and '.
+        if word := raw_word.strip('.|-!"&/()=?*+~#_:;,<>^°`{}[]\\'):
+            counts[word.lower()] += count
+    return counts
 
 
 def get_text_with_dots(text, start, end, found_text=None):
@@ -135,6 +152,8 @@ class Day:
             self.month.edited = True
 
         self._content = day_content
+        self._hashtags_text = None
+        self._hashtags = []
 
     def _get_content(self):
         return self._content
@@ -168,8 +187,13 @@ class Day:
 
     @property
     def hashtags(self):
-        # The same tag can occur multiple times.
-        return [hashtag.lower() for _, _hash, hashtag in HASHTAG.findall(self.text)]
+        # Searching is slow for large journals, so only repeat it for changed texts.
+        text = self.text
+        if text != self._hashtags_text:
+            # The same tag can occur multiple times.
+            self._hashtags = [hashtag.lower() for _hash, hashtag in HASHTAG.findall(text)]
+            self._hashtags_text = text
+        return self._hashtags
 
     @property
     def categories(self):
@@ -195,24 +219,16 @@ class Day:
             pairs[tag] = []
         return pairs
 
-    def get_words(self, with_special_chars=False):
+    def get_words(self):
         categories_text = " ".join(
             " ".join([category] + content)
             for category, content in self.get_category_content_pairs().items()
         )
 
-        all_text = f"{self.text} {categories_text}"
-        words = all_text.split()
-
-        if with_special_chars:
-            return words
-
-        # Strip all ASCII punctuation except for $, %, @ and '.
-        words = [w.strip('.|-!"&/()=?*+~#_:;,<>^°`{}[]\\') for w in words]
-        return [word for word in words if word]
+        return f"{self.text} {categories_text}".split()
 
     def get_number_of_words(self):
-        return len(self.get_words(with_special_chars=True))
+        return len(self.get_words())
 
     def replace_all(self, old, new):
         """

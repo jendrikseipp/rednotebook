@@ -192,9 +192,9 @@ def _get_config(target, options):
 
     # Highlight hashtags.
     if target == "tex":
-        config["preproc"].append([HASHTAG.pattern, r"\1{\2\3BEGININDEX\3ENDINDEX|color:red}"])
+        config["preproc"].append([HASHTAG.pattern, r"{\1\2BEGININDEX\2ENDINDEX|color:red}"])
     else:
-        config["preproc"].append([HASHTAG.pattern, r"\1{\2\3|color:red}"])
+        config["preproc"].append([HASHTAG.pattern, r"{\1\2|color:red}"])
 
     # Escape color markup.
     config["preproc"].append([r"\{(.*?)\|color:(.+?)\}", ESCAPE_COLOR])

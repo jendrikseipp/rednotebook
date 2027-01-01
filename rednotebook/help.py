@@ -453,7 +453,7 @@ environment variable LANGUAGE to a
 (e.g., de or de_DE):
 
 - **Linux:** Start RedNotebook with ``LANGUAGE=de_DE.utf8 rednotebook``.
-  LC_CTYPE sets the spell checking language, LC_TIME the language of
+  LC_CTYPE sets the default spell checking language, LC_TIME the language of
   dates and LC_ALL both.
 - **Windows:** Search for "environment variables" in the Start menu,
   open "Edit environment variables for your account" and add the user

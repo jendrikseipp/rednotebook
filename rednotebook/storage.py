@@ -16,6 +16,7 @@
 # -----------------------------------------------------------------------
 
 import codecs
+import glob
 import logging
 import os
 import re
@@ -60,6 +61,12 @@ def get_journal_files(data_dir):
             yield (path, year, month)
         else:
             logging.debug(f"{file} is not a valid month filename")
+
+
+def get_journal_size(data_dir):
+    """Return the approximate size of the journal in bytes without reading the files."""
+    paths = glob.glob(os.path.join(glob.escape(data_dir), "????-??.txt"))
+    return sum(os.path.getsize(path) for path in paths if os.path.isfile(path))
 
 
 def _load_month_from_disk(path, year_number, month_number):

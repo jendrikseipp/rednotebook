@@ -20,7 +20,7 @@ import itertools
 import logging
 import os
 import sys
-from collections import defaultdict
+from collections import Counter
 
 
 def _fix_webkit_compositing_on_kde():
@@ -206,8 +206,13 @@ except (ImportError, AssertionError) as e:
 from rednotebook import backup, storage
 from rednotebook.data import Month
 from rednotebook.gui.main_window import MainWindow
+from rednotebook.gui.splash import SplashWindow
 from rednotebook.util import dates
 from rednotebook.util.statistics import Statistics
+
+
+# Smaller journals load so fast that the splash window would only flash briefly.
+MIN_JOURNAL_SIZE_FOR_SPLASH = 10 * 1000 * 1000
 
 
 class Journal(Gtk.Application):
@@ -220,6 +225,8 @@ class Journal(Gtk.Application):
         )
         # Let components check if the MainWindow has been created.
         self.frame = None
+        # Only set while a large journal is loaded at startup.
+        self.splash = None
 
     def do_startup(self):
         Gtk.Application.do_startup(self)
@@ -258,10 +265,39 @@ class Journal(Gtk.Application):
             self.frame.main_frame.present()
             return
 
-        self.frame = MainWindow(self)
-        self.frame.main_frame.present()
+        # Showing the splash window runs the main loop, which can activate us again
+        # if the user launches RedNotebook twice in a row.
+        if self.splash:
+            return
 
         journal_path = self.get_journal_path()
+        try:
+            if storage.get_journal_size(journal_path) >= MIN_JOURNAL_SIZE_FOR_SPLASH:
+                self.splash = SplashWindow()
+                self.splash.show()
+            self.frame = MainWindow(self)
+            self._open_initial_journal(journal_path)
+        finally:
+            # Loading blocks the main loop. Only show the window afterwards, since
+            # Wayland compositors may otherwise misplace the unresponsive window.
+            # If loading fails, don't leave the user with only the splash window.
+            if self.frame:
+                self.frame.main_frame.present()
+            if self.splash:
+                self.splash.close()
+                self.splash = None
+
+        self.archiver = backup.Archiver(self)
+        GLib.idle_add(self.archiver.check_last_backup_date)
+
+        # Check for a new version
+        if self.config.read("checkForNewVersion") == 1:
+            utils.check_new_version(self, info.version, startup=True)
+
+        # Automatically save the content after a period of time
+        GLib.timeout_add_seconds(600, self.save_to_disk)
+
+    def _open_initial_journal(self, journal_path):
         if not self.dirs.is_valid_journal_path(journal_path):
             logging.error(f"Invalid directory: {journal_path}. Using default journal.")
             self.show_message(
@@ -273,16 +309,6 @@ class Journal(Gtk.Application):
             )
             journal_path = self.dirs.default_data_dir
         self.open_journal(journal_path)
-
-        self.archiver = backup.Archiver(self)
-        GLib.idle_add(self.archiver.check_last_backup_date)
-
-        # Check for a new version
-        if self.config.read("checkForNewVersion") == 1:
-            utils.check_new_version(self, info.version, startup=True)
-
-        # Automatically save the content after a period of time
-        GLib.timeout_add_seconds(600, self.save_to_disk)
 
     def do_command_line(self, _command_line):
         # Arguments are parsed elsewhere, so we only show the window here.
@@ -603,12 +629,10 @@ class Journal(Gtk.Application):
         """
         Return a dictionary mapping the words to their number of appearance.
         """
-        word_dict = defaultdict(int)
+        raw_counts = Counter()
         for day in self.days:
-            words = day.get_words()
-            for word in words:
-                word_dict[word.lower()] += 1
-        return word_dict
+            raw_counts.update(day.get_words())
+        return data.merge_word_counts(raw_counts)
 
     @property
     def days(self):
