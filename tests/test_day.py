@@ -30,3 +30,15 @@ def test_hashtags():
     assert day.hashtags == ["tag_with_longer_name"]
     day.text = "abc #tag def"
     assert day.hashtags == ["tag"]
+
+
+def test_hashtags_follow_text_changes():
+    day = Day(Month(2000, 10), 20, {"text": "#old"})
+    assert day.hashtags == ["old"]
+    day.replace_all("#old", "#new")
+    assert day.hashtags == ["new"]
+    day.content = {"text": "#other", "category": None}
+    assert day.hashtags == ["other"]
+    assert day.categories == ["category", "other"]
+    day.text = ""
+    assert day.hashtags == []
