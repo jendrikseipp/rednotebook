@@ -30,8 +30,10 @@ HASHTAG_EXCLUDES = "|".join((HEX_COLOR, CPP_DIRECTIVES))
 ALPHA = r"[^\W\d_]"
 ALPHA_NUMERIC = r"\w"
 HASHTAG_TEXT = r"{ALPHA_NUMERIC}*{ALPHA}+{ALPHA_NUMERIC}*".format(**locals())
+# Start with the hash and check the character before it afterwards. This is much faster
+# than starting with the previous character, since Python can skip to the next hash.
 HASHTAG_PATTERN = (
-    r"(^|[^{ALPHA_NUMERIC}&#])(#|\uFF03)(?!{HASHTAG_EXCLUDES})"
+    r"([#\uFF03])(?<![{ALPHA_NUMERIC}&#].)(?!{HASHTAG_EXCLUDES})"
     "({HASHTAG_TEXT})".format(**locals())
 )
 
@@ -174,7 +176,7 @@ class Day:
         text = self.text
         if text != self._hashtags_text:
             # The same tag can occur multiple times.
-            self._hashtags = [hashtag.lower() for _, _hash, hashtag in HASHTAG.findall(text)]
+            self._hashtags = [hashtag.lower() for _hash, hashtag in HASHTAG.findall(text)]
             self._hashtags_text = text
         return self._hashtags
 

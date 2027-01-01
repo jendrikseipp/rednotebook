@@ -34,6 +34,8 @@ def test_hashtags():
         ('<font color="#40e0d0">', []),
         ("test &#hashtag", []),
         ("test ##hashtag", []),
+        ("#one#two", ["one"]),
+        ("#one\n#two", ["one", "two"]),
         ("test #!/usr/bin/env", []),
         ("#include_me", ["include_me"]),
         ("#include file", []),
@@ -41,5 +43,5 @@ def test_hashtags():
     for text, tags in vals:
         print(repr(text))
         results = re.findall(HASHTAG_PATTERN, text, flags=re.I | re.U)
-        results = [hashtag for _, _hash, hashtag in results]
+        results = [hashtag for _hash, hashtag in results]
         assert results == tags
